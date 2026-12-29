@@ -1,596 +1,931 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>.AI (4)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VERSION 5.1</title>
 <style>
-:root{--bg:#09090b;--surface:#141418;--border:#29292f;--text:#f4f4f5;--muted:#a1a1aa;--green:#22c55e;--red:#ef4444}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.logo{font-size:23px;font-weight:700}.logo span{color:var(--muted);font-weight:400}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
-button:hover{border-color:#777}button:disabled{opacity:.4;cursor:not-allowed}
-.primary{background:#fff;color:#09090b;border-color:#fff}.danger{border-color:#7f1d1d;color:#fca5a5}
-main{width:100%;max-width:850px;margin:auto;padding:20px;min-height:80vh}
-.panel{display:none;flex-direction:column;gap:16px}.panel.active{display:flex}
-h2{font-size:19px}.desc{font-size:13px;color:var(--muted);line-height:1.6}
-label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
-.field{margin-bottom:12px}
-input,textarea{width:100%;background:var(--surface);color:white;border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit;outline:none}
-input:focus,textarea:focus{border-color:#777}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;text-align:center}
-.stat b{display:block;font-size:23px}.stat small{font-size:11px;color:var(--muted)}
-.log{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;max-height:300px;overflow:auto;white-space:pre-wrap;font:12px/1.6 monospace;color:#d4d4d8}
-.status{font-size:12px;color:var(--muted);white-space:pre-wrap}.ok{color:var(--green)}.error{color:var(--red)}
-.chat{display:flex;flex-direction:column;gap:16px;padding:20px 0}
-.msg{max-width:92%;line-height:1.6;overflow-wrap:anywhere}.msg.user{align-self:flex-end}.msg.ai{align-self:flex-start}
-.bubble{padding:12px 15px;border-radius:14px;white-space:pre-wrap;font-size:14px}
-.user .bubble{background:#27272a}.ai .bubble{background:var(--surface);border:1px solid var(--border)}
-.meta{font-size:10px;color:var(--muted);margin-top:5px}
-.input-wrap{display:flex;gap:8px;align-items:flex-end}.input-wrap textarea{resize:none;flex:1;max-height:120px}
-.empty{text-align:center;color:var(--muted);padding:65px 10px}.empty strong{font-size:42px;color:white}.empty span{color:var(--muted)}
-.graph-wrap{position:relative;background:#0d0d10;border:1px solid var(--border);border-radius:14px;overflow:hidden;min-height:450px}
-#graph{display:block;width:100%;height:500px;touch-action:pan-x pan-y}
-.graph-line{stroke:#52525b;stroke-width:1.5;opacity:.65}
-.graph-node{fill:#e4e4e7;stroke:#09090b;stroke-width:2;cursor:pointer}
-.graph-node:hover{fill:#22c55e}
-#tooltip{position:absolute;display:none;z-index:3;pointer-events:none;background:#202024;border:1px solid #52525b;border-radius:10px;padding:12px;width:min(290px,85%);box-shadow:0 8px 30px #0009;font-size:12px;line-height:1.5}
-#tooltip strong{display:block;color:white;margin-bottom:6px}#tooltip p{color:#d4d4d8;max-height:130px;overflow:hidden}
-.graph-info{font-size:12px;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:16px;border-top:1px solid var(--border)}
-@media(max-width:500px){header{padding:10px;align-items:flex-start}nav{max-width:260px;justify-content:flex-end}nav button{font-size:11px;padding:7px}main{padding:13px}#graph{height:430px}}
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0e14; --surface: #111820; --surface2: #1a2330;
+    --border: #1e3040; --accent: #5bc8e8; --accent2: #00ff88;
+    --accent3: #ff6b6b; --text: #c8dce8; --text2: #4a7090;
+    --screen-bg: #000d14; --screen-text: #00d4ff; --screen-dim: #003355;
+    --pad: #5bc8e8; --pad-text: #001a28;
+    --step-on: #5bc8e8; --step-off: #1a2330; --step-cur: #00ff88;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-ui: 'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-ui); min-height: 100vh;
+    overflow-x: hidden; transition: background .4s, color .4s;
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+    background: var(--surface); position: relative;
+  }
+  .header-center {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 4px;
+    color: var(--accent); text-decoration: none; cursor: pointer; transition: color .15s; white-space: nowrap;
+  }
+  .header-center:hover { color: var(--accent2); }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .rec-indicator {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent3); opacity: 0; transition: opacity .3s;
+  }
+  .rec-indicator.active { opacity: 1; animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+  .theme-picker { display: flex; gap: 6px; align-items: center; }
+  .theme-dot {
+    width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: transform .15s, border-color .15s; flex-shrink: 0;
+  }
+  .theme-dot:hover { transform: scale(1.25); }
+  .theme-dot.active { border-color: var(--text); transform: scale(1.2); }
+  .theme-label {
+    font-family: var(--font-mono); font-size: 9px; color: var(--text2);
+    letter-spacing: 1px; margin-right: 4px; white-space: nowrap;
+  }
+
+  main {
+    max-width: 860px; margin: 0 auto;
+    padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 1rem;
+  }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    padding: 5px 14px; border-radius: 2px; border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px;
+    cursor: pointer; background: transparent; color: var(--text2); transition: all .15s;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); color: var(--pad-text); border-color: var(--accent); }
+
+  .device {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.25rem;
+  }
+
+  .screen {
+    background: var(--screen-bg); border: 1px solid #002233;
+    border-radius: 3px; padding: 10px 14px; margin-bottom: 1.25rem;
+    font-family: var(--font-mono);
+  }
+  .screen-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .screen-label { color: var(--screen-text); font-size: 11px; letter-spacing: 2px; }
+  .screen-bpm { color: var(--screen-text); font-size: 24px; letter-spacing: 1px; }
+  .screen-row { display: flex; gap: 16px; }
+  .screen-info { color: var(--screen-dim); font-size: 10px; letter-spacing: 1px; }
+  .screen-info.on { color: var(--screen-text); }
+  .screen-info.rec-on { color: var(--accent3); }
+
+  .pads-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-bottom: 1.25rem;
+  }
+  .pad {
+    height: 62px; border-radius: 4px; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; background: var(--pad); color: var(--pad-text);
+    transition: transform .07s, filter .07s; position: relative;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .pad:active, .pad.flash { transform: scale(.9); filter: brightness(1.5); }
+  .pad-note { font-family: var(--font-mono); font-size: 13px; font-weight: bold; }
+  .pad-sub { font-family: var(--font-mono); font-size: 9px; opacity: .6; }
+
+  .step-section { margin-bottom: 1rem; }
+  .step-track-wrap { margin-bottom: 5px; }
+  .step-track-label {
+    font-family: var(--font-mono); font-size: 9px; color: var(--text2);
+    letter-spacing: 1px; margin-bottom: 3px;
+  }
+  .step-row { display: grid; gap: 3px; }
+  .step {
+    height: 14px; border-radius: 2px; border: 1px solid var(--border);
+    background: var(--step-off); cursor: pointer; transition: background .08s;
+  }
+  .step.on { background: var(--step-on); border-color: var(--step-on); }
+  .step.current { background: var(--step-cur); border-color: var(--step-cur); }
+  .step.on.current { background: var(--step-cur); }
+
+  .controls-panel { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: .5rem; }
+  .knobs-row { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 1rem; }
+  .knob-group { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .knob {
+    width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface2); cursor: ns-resize;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; user-select: none;
+  }
+  .knob-dot {
+    width: 3px; height: 14px; background: var(--accent); border-radius: 2px;
+    position: absolute; top: 4px; transform-origin: bottom center;
+  }
+  .knob-val { font-family: var(--font-mono); font-size: 10px; color: var(--accent); }
+  .knob-label { font-family: var(--font-mono); font-size: 9px; color: var(--text2); letter-spacing: 1px; }
+
+  .fx-section { display: flex; flex-direction: column; gap: 5px; }
+  .fx-label { font-family: var(--font-mono); font-size: 9px; color: var(--text2); letter-spacing: 1px; }
+  .fx-chain { display: flex; gap: 5px; flex-wrap: wrap; }
+  .fx-btn {
+    padding: 4px 10px; border-radius: 2px; border: 1px solid var(--accent);
+    font-family: var(--font-mono); font-size: 10px; cursor: pointer;
+    background: transparent; color: var(--accent); letter-spacing: 1px; transition: all .1s;
+  }
+  .fx-btn.active { background: var(--accent); color: var(--pad-text); }
+
+  .btn-row { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .btn {
+    padding: 7px 16px; border-radius: 2px; border: 1px solid var(--border);
+    background: transparent; color: var(--text); font-family: var(--font-mono);
+    font-size: 11px; cursor: pointer; letter-spacing: 1px; transition: all .1s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--accent); color: var(--pad-text); border-color: var(--accent); }
+  .btn.rec { border-color: var(--accent3); color: var(--accent3); }
+  .btn.rec.active { background: var(--accent3); color: #fff; }
+  .btn.danger { border-color: var(--accent3); color: var(--accent3); }
+  .btn.save-btn { border-color: var(--accent2); color: var(--accent2); }
+  .btn.save-btn:hover { background: var(--accent2); color: #001a10; }
+  .btn.load-btn { border-color: var(--accent); color: var(--accent); }
+  .btn.load-btn:hover { background: var(--accent); color: var(--pad-text); }
+
+  .tempo-row { display: flex; align-items: center; gap: 10px; margin-bottom: .75rem; }
+  .tempo-row label { font-family: var(--font-mono); font-size: 10px; color: var(--text2); letter-spacing: 1px; white-space: nowrap; }
+  .tempo-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .tempo-val { font-family: var(--font-mono); font-size: 12px; color: var(--text); min-width: 60px; text-align: right; }
+
+  .steps-row { display: flex; align-items: center; gap: 10px; margin-bottom: .75rem; }
+  .steps-row label { font-family: var(--font-mono); font-size: 10px; color: var(--text2); letter-spacing: 1px; white-space: nowrap; }
+  .steps-row select {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--accent); font-family: var(--font-mono); font-size: 11px;
+    padding: 4px 8px; border-radius: 2px; cursor: pointer;
+  }
+
+  .songs-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1rem 1.25rem;
+  }
+  .songs-title { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 2px; margin-bottom: .75rem; }
+  .songs-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: .75rem; }
+  .song-name-input {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font-mono); font-size: 11px;
+    padding: 6px 10px; border-radius: 2px; flex: 1; min-width: 140px;
+  }
+  .song-name-input::placeholder { color: var(--text2); }
+  .songs-list { display: flex; flex-direction: column; gap: 6px; }
+  .song-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 3px; padding: 8px 12px; flex-wrap: wrap;
+  }
+  .song-item-name { font-family: var(--font-mono); font-size: 11px; color: var(--text); flex: 1; min-width: 100px; }
+  .song-item-meta { font-family: var(--font-mono); font-size: 10px; color: var(--text2); white-space: nowrap; }
+  .btn-sm {
+    padding: 4px 10px; border-radius: 2px; border: 1px solid var(--border);
+    background: transparent; color: var(--text2); font-family: var(--font-mono);
+    font-size: 10px; cursor: pointer; transition: all .1s; white-space: nowrap;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-sm.danger:hover { border-color: var(--accent3); color: var(--accent3); }
+  .btn-sm.load:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--accent); color: var(--pad-text);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px;
+    padding: 10px 20px; border-radius: 3px; z-index: 9999;
+    transition: transform .3s; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--accent3); color: #fff; }
+
+  .add-sound-panel {
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 1rem; margin-top: 1rem; background: var(--surface2);
+  }
+  .add-sound-title { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 2px; margin-bottom: .75rem; }
+  .sound-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sound-form input, .sound-form select {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font-mono); font-size: 11px;
+    padding: 6px 10px; border-radius: 2px; width: 100%;
+  }
+  .sound-form input::placeholder { color: var(--text2); }
+  .form-full { grid-column: 1/-1; display: flex; gap: 8px; }
+  .custom-knobs-row {
+    grid-column: 1/-1; display: flex; gap: 15px; margin-top: .5rem;
+    padding: .75rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .custom-knob-group { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .custom-knob {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); cursor: ns-resize;
+    display: flex; align-items: center; justify-content: center;
+  }
+   .custom-knob-val { font-family: var(--font-mono); font-size: 9px; color: var(--accent); }
+  .custom-knob-label { font-family: var(--font-mono); font-size: 8px; color: var(--text2); }
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    header { padding: .75rem; }
+    .header-center { font-size: 10px; letter-spacing: 2px; }
+    .theme-label { display: none; }
+    .theme-dot { width: 14px; height: 14px; }
+    main { padding: 1rem .6rem; }
+    .device { padding: .8rem; }
+    .pad { height: 54px; }
+    .knobs-row { gap: 12px; }
+  }
 </style>
 </head>
 <body>
+
 <header>
- <div class="logo">.<span>AI</span></div>
- <nav>
-  <button id="settingsBtn">API</button>
-  <button id="trainBtn">Addestra</button>
-  <button id="mapBtn">Mappa</button>
-  <button class="primary" id="chatBtn">Chat</button>
- </nav>
+  <div class="header-left">
+    <div class="rec-indicator" id="recIndicator"></div>
+  </div>
+  <a class="header-center" href="#">SYNTHESIZER 5.1</a>
+  <div class="header-right">
+    <span class="theme-label">THEME</span>
+    <div class="theme-picker" id="themePicker"></div>
+  </div>
 </header>
+
 <main>
-<section class="panel" id="settings">
- <h2>Configurazione API</h2>
- <p class="desc">Le API AI sono facoltative. Senza chiavi puoi usare l'addestramento autonomo tramite Wikipedia.</p>
- <div class="field"><label>Groq API Key</label><input id="groqKey" type="password" placeholder="gsk_..."></div>
- <div class="field"><label>Gemini API Key</label><input id="geminiKey" type="password" placeholder="AIza..."></div>
- <button class="primary" id="saveKeys">Attiva e salva API</button>
- <button id="testKeys">Verifica connessione</button>
- <button id="clearKeys" class="danger">Dimentica le API salvate</button>
- <div class="status" id="apiStatus">Nessuna API attiva.</div>
-</section>
+  <div class="tabs">
+    <button class="tab active" data-tab="drum">DRUM MACHINE</button>
+    <button class="tab" data-tab="synth">SYNTH</button>
+    <button class="tab" data-tab="custom">CUSTOM</button>
+  </div>
 
-<section class="panel" id="train">
- <h2>Apprendimento continuo</h2>
- <p class="desc">Scegli una delle due modalità. Quella Wikipedia non richiede API e cerca autonomamente articoli, salvando le informazioni nella memoria locale.</p>
- <div class="status" id="followupStatus">Nessuna domanda di approfondimento in coda.</div>
- <div class="stats">
-  <div class="stat"><b id="entries">0</b><small>CONOSCENZE</small></div>
-  <div class="stat"><b id="links">0</b><small>COLLEGAMENTI</small></div>
-  <div class="stat"><b id="average">0%</b><small>CREDIBILITÀ</small></div>
- </div>
- <div class="status" id="trainingStatus">Addestramento fermo.</div>
- <button class="primary" id="startApiTrain">Addestra con API</button>
- <button class="primary" id="startWikiTrain">Addestra senza API · Wikipedia</button>
- <button class="danger" id="stopTrain" disabled>Ferma apprendimento</button>
- <div class="log" id="trainLog">Pronto.</div>
- <p class="desc">Ogni conoscenza completata viene salvata subito. Puoi chiudere la pagina senza perdere i dati già memorizzati.</p>
-</section>
+  <section class="device">
+    <div class="screen">
+      <div class="screen-top">
+        <span class="screen-label">SYNTHESIZER / LIVE</span>
+        <span class="screen-bpm" id="screenBpm">120</span>
+      </div>
+      <div class="screen-row">
+        <span class="screen-info" id="screenPlay">STOPPED</span>
+        <span class="screen-info" id="screenStep">STEP: --</span>
+        <span class="screen-info" id="screenRec">REC: OFF</span>
+      </div>
+    </div>
 
-<section class="panel" id="map">
- <h2>Mappa della conoscenza</h2>
- <p class="desc">Ogni pallino rappresenta una conoscenza. Le linee indicano argomenti collegati. Passa sopra un pallino per leggere quello che .AI ha memorizzato.</p>
- <div class="stats">
-  <div class="stat"><b id="mapEntries">0</b><small>NODI</small></div>
-  <div class="stat"><b id="mapLinks">0</b><small>LINEE</small></div>
-  <div class="stat"><b id="mapIsolated">0</b><small>ISOLATI</small></div>
- </div>
- <div class="graph-wrap" id="graphWrap">
-  <svg id="graph" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg"></svg>
-  <div id="tooltip"><strong></strong><p></p></div>
- </div>
- <div class="graph-info" id="graphInfo">Nessuna conoscenza memorizzata.</div>
- <button id="refreshMap">Aggiorna mappa</button>
-</section>
+    <div class="pads-grid" id="padsGrid"></div>
 
-<section class="panel active" id="chat">
- <div class="chat" id="messages">
-  <div class="empty" id="empty"><strong>.<span>AI</span></strong><p>La tua intelligenza artificiale personale.</p></div>
- </div>
- <div class="status" id="learningStatus"></div>
- <div class="input-wrap">
-  <textarea id="question" rows="1" placeholder="Scrivi un messaggio..."></textarea>
-  <button class="primary" id="send">↑</button>
- </div>
-</section>
+    <div class="step-section" id="stepSection">
+      <div id="stepTracks"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn active" id="playBtn">▶ PLAY</button>
+      <button class="btn" id="stopBtn">■ STOP</button>
+      <button class="btn rec" id="recBtn">● REC</button>
+      <button class="btn danger" id="clearBtn">CLEAR</button>
+    </div>
+
+    <div class="tempo-row">
+      <label for="tempoSlider">TEMPO</label>
+      <input type="range" id="tempoSlider" min="40" max="240" value="120">
+      <span class="tempo-val" id="tempoVal">120 BPM</span>
+    </div>
+
+    <div class="steps-row">
+      <label for="stepsSelect">PATTERN LENGTH</label>
+      <select id="stepsSelect">
+        <option value="8">8 STEPS</option>
+        <option value="16" selected>16 STEPS</option>
+        <option value="32">32 STEPS</option>
+      </select>
+    </div>
+
+    <div class="controls-panel">
+      <div class="knobs-row" id="knobsRow">
+        <div class="knob-group">
+          <div class="knob" data-knob="volume">
+            <div class="knob-dot"></div>
+          </div>
+          <span class="knob-val" id="volumeVal">80%</span>
+          <span class="knob-label">VOLUME</span>
+        </div>
+        <div class="knob-group">
+          <div class="knob" data-knob="filter">
+            <div class="knob-dot"></div>
+          </div>
+          <span class="knob-val" id="filterVal">100%</span>
+          <span class="knob-label">FILTER</span>
+        </div>
+        <div class="knob-group">
+          <div class="knob" data-knob="reverb">
+            <div class="knob-dot"></div>
+          </div>
+          <span class="knob-val" id="reverbVal">20%</span>
+          <span class="knob-label">REVERB</span>
+        </div>
+        <div class="knob-group">
+          <div class="knob" data-knob="delay">
+            <div class="knob-dot"></div>
+          </div>
+          <span class="knob-val" id="delayVal">0%</span>
+          <span class="knob-label">DELAY</span>
+        </div>
+      </div>
+
+      <div class="fx-section">
+        <span class="fx-label">EFFECTS CHAIN</span>
+        <div class="fx-chain">
+          <button class="fx-btn active" data-fx="reverb">REVERB</button>
+          <button class="fx-btn" data-fx="delay">DELAY</button>
+          <button class="fx-btn" data-fx="distortion">DISTORTION</button>
+          <button class="fx-btn" data-fx="chorus">CHORUS</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-sound-panel hidden" id="addSoundPanel">
+      <div class="add-sound-title">CUSTOM SOUND DESIGN</div>
+      <div class="sound-form">
+        <input id="customName" placeholder="Sound name" maxlength="20">
+        <select id="customWave">
+          <option value="sine">SINE</option>
+          <option value="square">SQUARE</option>
+          <option value="sawtooth">SAWTOOTH</option>
+          <option value="triangle">TRIANGLE</option>
+        </select>
+        <input id="customFreq" type="number" placeholder="Frequency (Hz)" min="20" max="2000" value="440">
+        <input id="customDecay" type="number" placeholder="Decay (ms)" min="50" max="3000" value="400">
+        <div class="custom-knobs-row">
+          <div class="custom-knob-group">
+            <div class="custom-knob" data-custom-knob="attack"><span class="custom-knob-val">0</span></div>
+            <span class="custom-knob-label">ATTACK</span>
+          </div>
+          <div class="custom-knob-group">
+            <div class="custom-knob" data-custom-knob="release"><span class="custom-knob-val">50</span></div>
+            <span class="custom-knob-label">RELEASE</span>
+          </div>
+          <div class="custom-knob-group">
+            <div class="custom-knob" data-custom-knob="tone"><span class="custom-knob-val">50</span></div>
+            <span class="custom-knob-label">TONE</span>
+          </div>
+        </div>
+        <div class="form-full">
+          <button class="btn save-btn" id="addCustomBtn">ADD SOUND</button>
+          <button class="btn" id="previewCustomBtn">PREVIEW</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="songs-section">
+    <div class="songs-title">♪ SONG LIBRARY</div>
+    <div class="songs-row">
+      <input class="song-name-input" id="songName" placeholder="Song name...">
+      <button class="btn save-btn" id="saveSongBtn">SAVE SONG</button>
+      <button class="btn load-btn" id="exportSongBtn">EXPORT</button>
+      <button class="btn load-btn" id="importSongBtn">IMPORT</button>
+      <input type="file" id="importFile" accept=".json" class="hidden">
+    </div>
+    <div class="songs-list" id="songsList"></div>
+  </section>
 </main>
-<footer>.AI · Apprendimento autonomo con Wikipedia</footer>
+
+<div class="toast" id="toast"></div>
 
 <script>
-"use strict";
+const themes = [
+  {name:'CYAN', accent:'#5bc8e8', accent2:'#00ff88', bg:'#0a0e14', surface:'#111820', surface2:'#1a2330', text:'#c8dce8', text2:'#4a7090'},
+  {name:'RED', accent:'#ff5555', accent2:'#ffaa00', bg:'#140a0a', surface:'#201111', surface2:'#301a1a', text:'#e8c8c8', text2:'#906060'},
+  {name:'PURPLE', accent:'#bb88ff', accent2:'#ff88cc', bg:'#100a18', surface:'#1a1125', surface2:'#251a35', text:'#dcc8f0', text2:'#8060a0'},
+  {name:'GREEN', accent:'#55dd88', accent2:'#aaff55', bg:'#08140e', surface:'#101e16', surface2:'#1a2e20', text:'#c8e8d0', text2:'#609070'},
+  {name:'ORANGE', accent:'#ffaa44', accent2:'#ffdd55', bg:'#140e08', surface:'#201810', surface2:'#302418', text:'#e8d8c8', text2:'#907050'},
+  {name:'MONO', accent:'#dddddd', accent2:'#aaaaaa', bg:'#101010', surface:'#1a1a1a', surface2:'#252525', text:'#dddddd', text2:'#777777'}
+];
 
-const CONFIG={groqModel:"openai/gpt-oss-120b",geminiModel:"gemini-2.5-flash",maxTokens:900,delay:700};
-const STORAGE={
- knowledge:"dotai_knowledge_v3",
- links:"dotai_links_v3",
- updated:"dotai_updated_v3",
- conversations:"dotai_conversations_v1",
- api:"dotai_api_keys_v1",
- followups:"dotai_followup_queue_v1"
-};
+let audioCtx = null;
+let masterGain = null;
+let filterNode = null;
+let reverbNode = null;
+let delayNode = null;
+let distortionNode = null;
+let chorusNode = null;
 
-let apiKeys={groq:"",gemini:""};
-let knowledge=[];
-let links=0;
-let busy=false;
-let stopRequested=false;
-let trainingController=null;
-let conversation=[];
-let followupQueue=[];
+let currentTab = 'drum';
+let isPlaying = false;
+let isRecording = false;
+let currentStep = 0;
+let timer = null;
+let bpm = 120;
+let patternLength = 16;
+let volume = 0.8;
+let filterAmount = 1;
+let reverbAmount = 0.2;
+let delayAmount = 0;
+let activeEffects = new Set(['reverb']);
+let patterns = {};
+let customSounds = [];
+let songs = [];
+let recordedNotes = [];
 
-const $=id=>document.getElementById(id);
+const drumSounds = [
+  {name:'KICK', note:'C1', type:'kick', freq:55},
+  {name:'SNARE', note:'D1', type:'snare', freq:180},
+  {name:'CLAP', note:'E1', type:'clap', freq:900},
+  {name:'HIHAT', note:'F1', type:'hihat', freq:8000},
+  {name:'OPEN HH', note:'G1', type:'openhat', freq:6000},
+  {name:'TOM', note:'A1', type:'tom', freq:120},
+  {name:'RIM', note:'B1', type:'rim', freq:1200},
+  {name:'PERC', note:'C2', type:'perc', freq:400}
+];
 
-function showPanel(name){
- document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===name));
- if(name==="map")renderMap();
- if(name==="train")updateStats();
-}
-$("settingsBtn").onclick=()=>showPanel("settings");
-$("trainBtn").onclick=()=>showPanel("train");
-$("mapBtn").onclick=()=>showPanel("map");
-$("chatBtn").onclick=()=>showPanel("chat");
+const synthSounds = [
+  {name:'C4', note:'C4', type:'synth', freq:261.63},
+  {name:'D4', note:'D4', type:'synth', freq:293.66},
+  {name:'E4', note:'E4', type:'synth', freq:329.63},
+  {name:'F4', note:'F4', type:'synth', freq:349.23},
+  {name:'G4', note:'G4', type:'synth', freq:392.00},
+  {name:'A4', note:'A4', type:'synth', freq:440.00},
+  {name:'B4', note:'B4', type:'synth', freq:493.88},
+  {name:'C5', note:'C5', type:'synth', freq:523.25}
+];
+ function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  filterNode = audioCtx.createBiquadFilter();
+  reverbNode = audioCtx.createConvolver();
+  delayNode = audioCtx.createDelay(2);
+  distortionNode = audioCtx.createWaveShaper();
+  chorusNode = audioCtx.createDelay();
 
-/* API */
+  filterNode.type = 'lowpass';
+  filterNode.frequency.value = 20000;
+  masterGain.gain.value = volume;
 
-function persistApiKeys(){
- try{localStorage.setItem(STORAGE.api,JSON.stringify(apiKeys));}
- catch(e){$("apiStatus").textContent="Impossibile salvare le API: "+e.message;}
-}
-function loadApiKeys(){
- try{
-  const saved=JSON.parse(localStorage.getItem(STORAGE.api)||"{}");
-  apiKeys.groq=typeof saved.groq==="string"?saved.groq:"";
-  apiKeys.gemini=typeof saved.gemini==="string"?saved.gemini:"";
-  $("groqKey").value=apiKeys.groq;
-  $("geminiKey").value=apiKeys.gemini;
-  updateStatus();
- }catch(e){apiKeys={groq:"",gemini:""};}
-}
-function updateStatus(){
- const active=[];
- if(apiKeys.groq)active.push("Groq");
- if(apiKeys.gemini)active.push("Gemini");
- $("apiStatus").textContent=active.length?"API attive: "+active.join(", "):"Nessuna API attiva. Wikipedia funziona senza chiavi.";
-}
-$("saveKeys").onclick=()=>{
- apiKeys.groq=$("groqKey").value.trim();
- apiKeys.gemini=$("geminiKey").value.trim();
- if(!apiKeys.groq&&!apiKeys.gemini){
-  $("apiStatus").textContent="Inserisci almeno una chiave API.";
-  $("apiStatus").className="status error";return;
- }
- persistApiKeys();updateStatus();$("apiStatus").className="status ok";showPanel("train");
-};
-$("clearKeys").onclick=()=>{
- apiKeys={groq:"",gemini:""};
- $("groqKey").value="";$("geminiKey").value="";
- localStorage.removeItem(STORAGE.api);updateStatus();
-};
-async function parseResponse(res,name){
- const data=await res.json().catch(()=>({}));
- if(!res.ok)throw new Error(name+": "+(data.error?.message||res.statusText));
- return data;
-}
-async function callGroq(prompt,key,signal){
- const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
-  method:"POST",signal,
-  headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-  body:JSON.stringify({model:CONFIG.groqModel,messages:[{role:"user",content:prompt}],temperature:.6,max_tokens:CONFIG.maxTokens})
- });
- const data=await parseResponse(res,"Groq");
- const answer=data.choices?.[0]?.message?.content?.trim();
- if(!answer)throw new Error("Groq non ha restituito testo.");
- return answer;
-}
-async function callGemini(prompt,key,signal){
- const url="https://generativelanguage.googleapis.com/v1beta/models/"+CONFIG.geminiModel+":generateContent";
- const res=await fetch(url,{
-  method:"POST",signal,
-  headers:{"Content-Type":"application/json","x-goog-api-key":key},
-  body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.6,maxOutputTokens:CONFIG.maxTokens}})
- });
- const data=await parseResponse(res,"Gemini");
- const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();
- if(!answer)throw new Error("Gemini non ha restituito testo.");
- return answer;
-}
-async function askAI(prompt,signal){
- const errors=[];
- if(apiKeys.groq){
-  try{return{answer:await callGroq(prompt,apiKeys.groq,signal),provider:"Groq"};}
-  catch(e){if(e.name==="AbortError")throw e;errors.push(e.message);}
- }
- if(apiKeys.gemini){
-  try{return{answer:await callGemini(prompt,apiKeys.gemini,signal),provider:"Gemini"};}
-  catch(e){if(e.name==="AbortError")throw e;errors.push(e.message);}
- }
- throw new Error(errors.join("\n")||"Nessuna API configurata.");
-}
-$("testKeys").onclick=async()=>{
- apiKeys.groq=$("groqKey").value.trim();apiKeys.gemini=$("geminiKey").value.trim();
- const results=[];const controller=new AbortController();
- $("apiStatus").textContent="Verifica in corso...";
- if(apiKeys.groq){try{await callGroq("Rispondi solo OK.",apiKeys.groq,controller.signal);results.push("Groq: OK");}catch(e){results.push("Groq: "+e.message);}}
- if(apiKeys.gemini){try{await callGemini("Rispondi solo OK.",apiKeys.gemini,controller.signal);results.push("Gemini: OK");}catch(e){results.push("Gemini: "+e.message);}}
- $("apiStatus").textContent=results.length?results.join("\n"):"Inserisci una chiave API.";
- $("apiStatus").className="status "+(results.some(x=>x.endsWith("OK"))?"ok":"error");
- if(results.some(x=>x.endsWith("OK")))persistApiKeys();
-};
-
-/* MEMORIA E CONVERSAZIONI */
-
-function saveKnowledge(){
- localStorage.setItem(STORAGE.knowledge,JSON.stringify(knowledge));
- localStorage.setItem(STORAGE.links,String(links));
- localStorage.setItem(STORAGE.updated,new Date().toISOString());
- updateStats();
-}
-function loadKnowledge(){
- try{
-  knowledge=JSON.parse(localStorage.getItem(STORAGE.knowledge)||"[]");
-  links=Number(localStorage.getItem(STORAGE.links)||0);
-  if(!Array.isArray(knowledge))knowledge=[];
- }catch(e){knowledge=[];links=0;}
- updateStats();
-}
-function saveConversation(){
- try{localStorage.setItem(STORAGE.conversations,JSON.stringify(conversation.slice(-300)));}
- catch(e){$("learningStatus").textContent="Memoria conversazioni piena: "+e.message;}
-}
-function loadConversation(){
- try{conversation=JSON.parse(localStorage.getItem(STORAGE.conversations)||"[]");}
- catch(e){conversation=[];}
- if(!Array.isArray(conversation))conversation=[];
- if(conversation.length){
-  $("messages").innerHTML="";
-  conversation.forEach(m=>addMessage(m.text,m.type,m.meta,false));
- }
-}
-function saveFollowups(){
- localStorage.setItem(STORAGE.followups,JSON.stringify(followupQueue));
- $("followupStatus").textContent=followupQueue.length+" domande in coda.";
-}
-function loadFollowups(){
- try{followupQueue=JSON.parse(localStorage.getItem(STORAGE.followups)||"[]");}
- catch(e){followupQueue=[];}
- if(!Array.isArray(followupQueue))followupQueue=[];
- $("followupStatus").textContent=followupQueue.length+" domande in coda.";
-}
-function words(text){
- return new Set(String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z0-9]{3,}/g)||[]);
-}
-function makeConnections(entry){
- const nw=words(entry.prompt+" "+entry.response);
- let count=0;
- knowledge.forEach(old=>{
-  if(old.prompt===entry.prompt)return;
-  const ow=words(old.prompt+" "+old.response);
-  let shared=0;nw.forEach(w=>{if(ow.has(w))shared++;});
-  if(shared>=2){
-   if(!Array.isArray(old.links))old.links=[];
-   if(!old.links.includes(entry.prompt)){old.links.push(entry.prompt);count++;}
+  const impulse = audioCtx.createBuffer(2, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const data = impulse.getChannelData(c);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
   }
- });
- links+=count;return count;
-}
-function saveEntry(prompt,response,provider){
- const existing=knowledge.find(k=>k.prompt.toLowerCase()===prompt.toLowerCase());
- if(existing){
-  existing.response=response;existing.provider=provider;existing.date=new Date().toISOString();existing.credibility=.8;
-  saveKnowledge();return;
- }
- const entry={prompt,response,provider,credibility:Math.min(.95,.6+response.length/2000*.3),links:[],date:new Date().toISOString()};
- makeConnections(entry);knowledge.push(entry);saveKnowledge();
-}
-function updateStats(){
- if($("entries"))$("entries").textContent=knowledge.length;
- if($("links"))$("links").textContent=links;
- const avg=knowledge.length?knowledge.reduce((s,k)=>s+(k.credibility||.5),0)/knowledge.length:0;
- if($("average"))$("average").textContent=Math.round(avg*100)+"%";
- if($("mapEntries"))$("mapEntries").textContent=knowledge.length;
- if($("mapLinks"))$("mapLinks").textContent=countEdges();
- if($("mapIsolated"))$("mapIsolated").textContent=Math.max(0,knowledge.length-countConnected());
-}
-function countEdges(){return knowledge.reduce((n,k)=>n+(Array.isArray(k.links)?k.links.length:0),0);}
-function countConnected(){
- const connected=new Set();
- knowledge.forEach(k=>{if(k.links?.length)connected.add(k.prompt);(k.links||[]).forEach(p=>connected.add(p));});
- return connected.size;
-}
+  reverbNode.buffer = impulse;
 
-/* WIKIPEDIA: NON SERVE API KEY */
-
-const WIKI_API="https://it.wikipedia.org/w/api.php";
-async function wikipediaSearch(query,signal){
- const params=new URLSearchParams({
-  action:"query",generator:"search",gsrsearch:query,gsrlimit:"5",
-  prop:"extracts|info",explaintext:"1",exintro:"1",exchars:"6500",
-  inprop:"url",format:"json",origin:"*"
- });
- const res=await fetch(WIKI_API+"?"+params.toString(),{signal});
- if(!res.ok)throw new Error("Wikipedia HTTP "+res.status);
- const data=await res.json();
- return Object.values(data.query?.pages||{})
-  .filter(p=>p.extract&&p.extract.trim().length>180)
-  .sort((a,b)=>(a.index||999)-(b.index||999))
-  .map(p=>({title:p.title,extract:p.extract.trim(),url:p.fullurl||"https://it.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))}));
-}
-async function wikipediaRandom(signal){
- const params=new URLSearchParams({
-  action:"query",generator:"random",grnnamespace:"0",grnlimit:"1",
-  prop:"extracts|info",explaintext:"1",exintro:"1",exchars:"6500",
-  inprop:"url",format:"json",origin:"*"
- });
- const res=await fetch(WIKI_API+"?"+params.toString(),{signal});
- if(!res.ok)throw new Error("Wikipedia HTTP "+res.status);
- const data=await res.json();
- const p=Object.values(data.query?.pages||{})[0];
- if(!p||!p.extract||p.extract.trim().length<180)throw new Error("Wikipedia non ha restituito un articolo utile.");
- return{title:p.title,extract:p.extract.trim(),url:p.fullurl||"https://it.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))};
-}
-function wikiFollowups(article){
- const t=article.title;
- return[
-  "Quali sono le origini e il contesto di "+t+"?",
-  "Quali sono le caratteristiche principali di "+t+"?",
-  "Quali conseguenze o sviluppi sono collegati a "+t+"?"
- ];
-}
-
-/* ADDESTRAMENTO */
-
-function log(message){
- $("trainLog").textContent+="\n"+message;
- $("trainLog").scrollTop=$("trainLog").scrollHeight;
-}
-function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
-function getRecentTopics(){return knowledge.slice(-12).map(k=>k.prompt);}
-async function generateQuestion(signal){
- const recent=getRecentTopics();
- const prompt="Sei il motore di ricerca della conoscenza di .AI. Genera UNA domanda nuova e specifica da studiare su scienza, tecnologia, storia, informatica, matematica o cultura generale. Non ripetere queste domande:\n"+recent.join("\n")+"\nRestituisci solo la domanda.";
- const result=await askAI(prompt,signal);
- const q=result.answer.trim().replace(/^["'“”]+|["'“”]+$/g,"").split("\n")[0].trim();
- if(q.length<8||q.length>250)throw new Error("Domanda generata non valida.");
- return q;
-}
-function queueFollowupQuestions(topic,questions){
- const clean=(Array.isArray(questions)?questions:[]).map(q=>String(q).trim()).filter(q=>q.length>=8&&q.length<=250);
- clean.forEach(q=>{
-  if(!knowledge.some(k=>k.prompt.toLowerCase()===q.toLowerCase())&&!followupQueue.some(x=>x.toLowerCase()===q.toLowerCase()))followupQueue.push(q);
- });
- saveFollowups();
- if(clean.length)log("Aggiunte "+clean.length+" domande di approfondimento su "+topic+".");
-}
-async function startTraining(mode){
- if(busy)return;
- if(mode==="api"&&!apiKeys.groq&&!apiKeys.gemini){
-  $("trainingStatus").textContent="Inserisci prima una API Groq o Gemini nella scheda API.";
-  showPanel("settings");return;
- }
- busy=true;stopRequested=false;trainingController=new AbortController();
- $("startApiTrain").disabled=true;$("startWikiTrain").disabled=true;$("stopTrain").disabled=false;
- $("trainingStatus").textContent=mode==="wiki"?"Apprendimento autonomo da Wikipedia...":"Apprendimento tramite API...";
- $("trainLog").textContent="Avvio addestramento...";
- let cycle=0;
- try{
-  while(!stopRequested){
-   cycle++;log("========== CICLO "+cycle+" ==========");
-   try{
-    if(mode==="wiki"){
-     log("Cerco un articolo casuale su Wikipedia...");
-     const article=await wikipediaRandom(trainingController.signal);
-     if(stopRequested)break;
-     const exists=knowledge.some(k=>k.prompt.toLowerCase()===article.title.toLowerCase());
-     if(exists)log("Già studiato: "+article.title);
-     else{
-      saveEntry(article.title,article.extract+"\n\nFonte: Wikipedia — "+article.url,"Wikipedia");
-      log("Studiato: "+article.title);log("Conoscenza salvata. Totale: "+knowledge.length);
-      queueFollowupQuestions(article.title,wikiFollowups(article));
-      if($("map").classList.contains("active"))renderMap();
-     }
-    }else{
-     let question;
-     if(followupQueue.length){question=followupQueue.shift();saveFollowups();}
-     else question=await generateQuestion(trainingController.signal);
-     if(stopRequested)break;
-     if(knowledge.some(k=>k.prompt.toLowerCase()===question.toLowerCase()))log("Domanda già presente: salto.");
-     else{
-      log("Ricerca: "+question);
-      let pages=[];
-      try{pages=await wikipediaSearch(question,trainingController.signal);}
-      catch(e){if(e.name==="AbortError")throw e;log("Wikipedia: "+e.message);}
-      if(stopRequested)break;
-      if(pages.length){
-       const page=pages[0];let answer=page.extract;let provider="Wikipedia";
-       try{
-        const ai=await askAI("Rispondi in italiano alla domanda usando queste informazioni di Wikipedia. Non inventare fatti.\nDOMANDA: "+question+"\nARTICOLO: "+page.title+"\n"+page.extract,trainingController.signal);
-        answer=ai.answer+"\n\nFonte: Wikipedia — "+page.url;provider=ai.provider+" + Wikipedia";
-       }catch(e){if(e.name==="AbortError")throw e;log("Salvo il testo originale di Wikipedia.");}
-       saveEntry(question,answer,provider);log("Conoscenza salvata: "+page.title);
-       queueFollowupQuestions(page.title,wikiFollowups(page));
-      }else{
-       const result=await askAI("Rispondi in italiano alla seguente domanda. Se non conosci la risposta, dichiaralo chiaramente e non inventare.\n"+question,trainingController.signal);
-       saveEntry(question,result.answer,result.provider);log("Risposta salvata tramite "+result.provider+".");
-      }
-      if($("map").classList.contains("active"))renderMap();
-     }
-    }
-   }catch(e){
-    if(e.name==="AbortError")break;
-    log("Errore: "+e.message);await sleep(1800);
-   }
-   await sleep(mode==="wiki"?1200:CONFIG.delay);
+  const shaper = new Float32Array(44100);
+  for (let i = 0; i < shaper.length; i++) {
+    const x = i * 2 / shaper.length - 1;
+    shaper[i] = Math.tanh(x * 3);
   }
- }finally{
-  busy=false;trainingController=null;
-  $("startApiTrain").disabled=false;$("startWikiTrain").disabled=false;$("stopTrain").disabled=true;
-  $("trainingStatus").textContent="Addestramento fermato. "+knowledge.length+" conoscenze salvate.";
-  log("Addestramento terminato. Le conoscenze salvate restano disponibili.");updateStats();
- }
-}
-$("startApiTrain").onclick=()=>startTraining("api");
-$("startWikiTrain").onclick=()=>startTraining("wiki");
-$("stopTrain").onclick=()=>{
- stopRequested=true;
- if(trainingController)trainingController.abort();
- $("trainingStatus").textContent="Arresto in corso...";log("Arresto richiesto...");
-};
+  distortionNode.curve = shaper;
 
-/* CHAT */
+  filterNode.connect(masterGain);
+  masterGain.connect(audioCtx.destination);
+}
 
-function findRelevant(question){
- const qw=words(question);
- return knowledge.map(k=>{
-  const kw=words(k.prompt+" "+k.response);let score=0;
-  qw.forEach(w=>{if(kw.has(w))score++;});
-  return{k,score};
- }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.k);
+function playTone(freq, type='sine', duration=0.3, gain=0.5) {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  const osc = audioCtx.createOscillator();
+  const amp = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  amp.gain.setValueAtTime(0, audioCtx.currentTime);
+  amp.gain.linearRampToValueAtTime(gain, audioCtx.currentTime + 0.01);
+  amp.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(amp);
+  amp.connect(filterNode);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration + 0.05);
 }
-function addMessage(text,type,meta,save=true){
- const div=document.createElement("div");div.className="msg "+type;
- const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
- const m=document.createElement("div");m.className="meta";m.textContent=meta||"";
- div.append(bubble,m);$("messages").appendChild(div);
- div.scrollIntoView({behavior:"smooth",block:"end"});
- if(save){conversation.push({text,type,meta:meta||"",date:new Date().toISOString()});saveConversation();}
-}
-async function answerOrAdmitUnknown(question,relevant,signal){
- const context=relevant.map(k=>"DOMANDA MEMORIZZATA: "+k.prompt+"\nRISPOSTA: "+k.response).join("\n\n");
- const prompt="Sei .AI. Valuta se hai informazioni sufficienti e affidabili per rispondere. Non inventare fatti. Se non conosci la risposta imposta known=false. Restituisci SOLO JSON valido: {\"known\":true,\"answer\":\"risposta in italiano\",\"confidence\":0.85,\"topic\":\"argomento\",\"followups\":[\"domanda 1\",\"domanda 2\",\"domanda 3\"]} oppure {\"known\":false,\"answer\":\"\",\"confidence\":0.2,\"topic\":\"argomento\",\"followups\":[]}. confidence tra 0 e 1.\nCONOSCENZE:\n"+(context||"Nessuna.")+"\nDOMANDA:\n"+question;
- const result=await askAI(prompt,signal);
- let raw=result.answer.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
- const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
- if(first<0||last<=first)throw new Error("Valutazione AI non valida.");
- let data;
- try{data=JSON.parse(raw.slice(first,last+1));}catch(e){data={known:false,answer:"",confidence:0,topic:question,followups:[]};}
- return{data,provider:result.provider};
-}
-async function sendMessage(){
- const q=$("question").value.trim();if(!q||busy)return;
- busy=true;$("send").disabled=true;$("question").value="";
- if($("empty"))$("empty").remove();
- addMessage(q,"user","Tu");
- const loading=document.createElement("div");loading.className="msg ai";loading.textContent="Sto cercando informazioni...";$("messages").appendChild(loading);
- try{
-  const relevant=findRelevant(q);
-  if(!apiKeys.groq&&!apiKeys.gemini){
-   const pages=await wikipediaSearch(q);loading.remove();
-   if(pages.length){
-    const page=pages[0];const answer=page.extract+"\n\nFonte: Wikipedia — "+page.url;
-    saveEntry(q,answer,"Wikipedia");addMessage(answer,"ai",".AI · Wikipedia");
-    queueFollowupQuestions(page.title,wikiFollowups(page));
-   }else addMessage("Non ho trovato una pagina di Wikipedia pertinente. Prova a formulare la domanda in modo diverso.","ai",".AI · Wikipedia");
-   return;
+
+function playDrum(sound) {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+
+  if (sound.type === 'kick') {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.setValueAtTime(150, now);
+    osc.frequency.exponentialRampToValueAtTime(35, now + 0.15);
+    gain.gain.setValueAtTime(0.9, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc.connect(gain); gain.connect(filterNode);
+    osc.start(now); osc.stop(now + 0.5);
+  } else if (sound.type === 'snare' || sound.type === 'clap' || sound.type === 'hihat' || sound.type === 'openhat') {
+    const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.3, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = sound.type === 'hihat' || sound.type === 'openhat' ? 'highpass' : 'bandpass';
+    filter.frequency.value = sound.freq;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(sound.type === 'clap' ? 0.5 : 0.7, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (sound.type === 'openhat' ? 0.35 : 0.18));
+    noise.connect(filter); filter.connect(gain); gain.connect(filterNode);
+    noise.start(now); noise.stop(now + 0.4);
+  } else {
+    playTone(sound.freq, 'triangle', 0.2, 0.4);
   }
-  const assessment=await answerOrAdmitUnknown(q,relevant);
-  const data=assessment.data||{};
-  if(data.known===true&&Number(data.confidence)>=.65&&String(data.answer||"").trim()){
-   loading.remove();addMessage(data.answer.trim(),"ai",".AI · "+assessment.provider);
-   saveEntry(q,data.answer.trim(),assessment.provider);
-   if(Array.isArray(data.followups))queueFollowupQuestions(data.topic||q,data.followups);
-  }else{
-   $("learningStatus").textContent="Non conosco la risposta: cerco su Wikipedia...";
-   let pages=[];
-   try{pages=await wikipediaSearch(q);}catch(e){pages=[];}
-   loading.remove();
-   if(pages.length){
-    const page=pages[0];let answer=page.extract;
-    try{
-     const ai=await askAI("Rispondi alla domanda usando queste informazioni di Wikipedia. Non inventare dettagli.\nDOMANDA: "+q+"\nARTICOLO: "+page.title+"\n"+page.extract);
-     answer=ai.answer;
-    }catch(e){}
-    answer+="\n\nFonte: Wikipedia — "+page.url;
-    saveEntry(q,answer,"Wikipedia");addMessage(answer,"ai",".AI · Ricerca Wikipedia");
-    queueFollowupQuestions(page.title,wikiFollowups(page));
-    $("learningStatus").textContent="Informazioni trovate e salvate nella memoria.";
-   }else{
-    addMessage("Non ho trovato informazioni sufficienti nella memoria o su Wikipedia.","ai",".AI · Ricerca non riuscita");
-    $("learningStatus").textContent="Nessuna risposta affidabile trovata.";
-   }
-  }
- }catch(e){
-  loading.remove();addMessage("Errore durante la ricerca: "+e.message,"ai","Errore");
- }finally{
-  busy=false;$("send").disabled=false;$("question").focus();
- }
 }
-$("send").onclick=sendMessage;
-$("question").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
-});
 
-/* MAPPA */
+function playSound(sound) {
+  if (sound.type === 'synth') playTone(sound.freq, 'sawtooth', 0.4, 0.4);
+  else if (sound.type === 'custom') playTone(sound.freq, sound.wave || 'sine', (sound.decay || 400) / 1000, 0.4);
+  else playDrum(sound);
+}
 
-function renderMap(){
- const svg=$("graph"),tooltip=$("tooltip"),width=800,height=500;
- svg.innerHTML="";tooltip.style.display="none";
- if(!knowledge.length){$("graphInfo").textContent="Nessuna conoscenza memorizzata.";updateStats();return;}
- const n=knowledge.length,cx=width/2,cy=height/2,radius=Math.min(210,Math.max(65,35+n*2.2));
- const positions=new Map();
- knowledge.forEach((k,i)=>{
-  const angle=i/n*Math.PI*2-Math.PI/2;
-  const ring=1+Math.floor(i/Math.max(1,Math.floor(n/40)));
-  const r=Math.min(220,radius+(ring-1)*32);
-  positions.set(k.prompt,{x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r});
- });
- let edgeCount=0;
- knowledge.forEach(k=>{
-  (k.links||[]).forEach(target=>{
-   const a=positions.get(k.prompt),b=positions.get(target);if(!a||!b)return;
-   const line=document.createElementNS("http://www.w3.org/2000/svg","line");
-   line.setAttribute("x1",a.x);line.setAttribute("y1",a.y);line.setAttribute("x2",b.x);line.setAttribute("y2",b.y);
-   line.setAttribute("class","graph-line");svg.appendChild(line);edgeCount++;
+function getCurrentSounds() {
+  if (currentTab === 'synth') return synthSounds;
+  if (currentTab === 'custom') return [...customSounds, ...drumSounds.slice(0, 4)];
+  return drumSounds;
+}
+
+function initPatterns() {
+  const sounds = [...drumSounds, ...synthSounds];
+  sounds.forEach(s => {
+    if (!patterns[s.name]) patterns[s.name] = Array(32).fill(false);
   });
- });
- knowledge.forEach(k=>{
-  const p=positions.get(k.prompt);
-  const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  circle.setAttribute("cx",p.x);circle.setAttribute("cy",p.y);
-  circle.setAttribute("r",Math.min(9,5+Math.log2(knowledge.length+1)));
-  circle.setAttribute("class","graph-node");circle.setAttribute("tabindex","0");
-  function showTip(event){
-   tooltip.querySelector("strong").textContent=k.prompt;tooltip.querySelector("p").textContent=k.response;
-   tooltip.style.display="block";const rect=$("graphWrap").getBoundingClientRect();
-   const x=event.clientX?event.clientX-rect.left+12:rect.width/2;
-   const y=event.clientY?event.clientY-rect.top+12:rect.height/2;
-   tooltip.style.left=Math.max(5,Math.min(x,rect.width-300))+"px";
-   tooltip.style.top=Math.max(5,Math.min(y,rect.height-180))+"px";
-  }
-  circle.addEventListener("mouseenter",showTip);circle.addEventListener("mousemove",showTip);
-  circle.addEventListener("mouseleave",()=>tooltip.style.display="none");
-  circle.addEventListener("focus",showTip);circle.addEventListener("blur",()=>tooltip.style.display="none");
-  svg.appendChild(circle);
- });
- $("graphInfo").textContent=knowledge.length+" conoscenze visualizzate · "+edgeCount+" collegamenti visualizzati.";
- updateStats();
 }
-$("refreshMap").onclick=renderMap;
 
-/* AVVIO */
+function renderPads() {
+  const grid = document.getElementById('padsGrid');
+  grid.innerHTML = '';
+  getCurrentSounds().forEach((sound, i) => {
+    const pad = document.createElement('button');
+    pad.className = 'pad';
+    pad.innerHTML = `<span class="pad-note">${sound.name}</span><span class="pad-sub">${sound.note || sound.wave || ''}</span>`;
+    pad.addEventListener('click', () => {
+      playSound(sound);
+      pad.classList.add('flash');
+      setTimeout(() => pad.classList.remove('flash'), 100);
+      if (isRecording) {
+        recordedNotes.push({step: currentStep, sound: sound.name, tab: currentTab});
+        if (!patterns[sound.name]) patterns[sound.name] = Array(32).fill(false);
+        patterns[sound.name][currentStep] = true;
+        renderSteps();
+      }
+    });
+    grid.appendChild(pad);
+  });
+}
 
-loadKnowledge();
-loadApiKeys();
-loadConversation();
-loadFollowups();
-updateStats();
-window.addEventListener("beforeunload",()=>{if(trainingController)trainingController.abort();});
+function renderSteps() {
+  const tracks = document.getElementById('stepTracks');
+  tracks.innerHTML = '';
+  getCurrentSounds().forEach(sound => {
+    if (!patterns[sound.name]) patterns[sound.name] = Array(32).fill(false);
+    const wrap = document.createElement('div');
+    wrap.className = 'step-track-wrap';
+    const label = document.createElement('div');
+    label.className = 'step-track-label';
+    label.textContent = sound.name;
+    const row = document.createElement('div');
+    row.className = 'step-row';
+    row.style.gridTemplateColumns = `repeat(${patternLength}, 1fr)`;
+    for (let i = 0; i < patternLength; i++) {
+      const step = document.createElement('div');
+      step.className = 'step' + (patterns[sound.name][i] ? ' on' : '') + (i === currentStep && isPlaying ? ' current' : '');
+      step.addEventListener('click', () => {
+        patterns[sound.name][i] = !patterns[sound.name][i];
+        renderSteps();
+      });
+      row.appendChild(step);
+    }
+    wrap.appendChild(label);
+    wrap.appendChild(row);
+    tracks.appendChild(wrap);
+  });
+}
+
+function updateScreen() {
+  document.getElementById('screenBpm').textContent = bpm;
+  document.getElementById('screenPlay').textContent = isPlaying ? 'PLAYING' : 'STOPPED';
+  document.getElementById('screenStep').textContent = `STEP: ${isPlaying ? currentStep + 1 : '--'}`;
+  document.getElementById('screenRec').textContent = isRecording ? 'REC: ON' : 'REC: OFF';
+  document.getElementById('screenPlay').classList.toggle('on', isPlaying);
+  document.getElementById('screenRec').classList.toggle('rec-on', isRecording);
+  document.getElementById('recIndicator').classList.toggle('active', isRecording);
+}
+
+function tick() {
+  const sounds = [...drumSounds, ...synthSounds, ...customSounds];
+  sounds.forEach(sound => {
+    if (patterns[sound.name] && patterns[sound.name][currentStep]) playSound(sound);
+  });
+  renderSteps();
+  currentStep = (currentStep + 1) % patternLength;
+  updateScreen();
+}
+
+function play() {
+  initAudio();
+  if (isPlaying) return;
+  isPlaying = true;
+  currentStep = 0;
+  tick();
+  timer = setInterval(tick, 60000 / bpm / 4);
+  document.getElementById('playBtn').classList.add('active');
+  updateScreen();
+}
+
+function stop() {
+  isPlaying = false;
+  clearInterval(timer);
+  currentStep = 0;
+  document.getElementById('playBtn').classList.remove('active');
+  updateScreen();
+  renderSteps();
+}
+
+function setTempo(value) {
+  bpm = Number(value);
+  document.getElementById('tempoVal').textContent = `${bpm} BPM`;
+  document.getElementById('screenBpm').textContent = bpm;
+  if (isPlaying) {
+    clearInterval(timer);
+    timer = setInterval(tick, 60000 / bpm / 4);
+  }
+}
+
+function setKnob(name, value) {
+  const v = Math.max(0, Math.min(100, value));
+  if (name === 'volume') {
+    volume = v / 100;
+    if (masterGain) masterGain.gain.value = volume;
+  }
+  if (name === 'filter') {
+    filterAmount = v / 100;
+    if (filterNode) filterNode.frequency.value = 200 + filterAmount * 19800;
+  }
+  if (name === 'reverb') reverbAmount = v / 100;
+  if (name === 'delay') delayAmount = v / 100;
+  document.getElementById(name + 'Val').textContent = `${Math.round(v)}%`;
+}
+
+function setupKnobs() {
+  document.querySelectorAll('.knob').forEach(knob => {
+    let dragging = false;
+    let startY = 0;
+    let startValue = 50;
+    const name = knob.dataset.knob;
+    knob.addEventListener('pointerdown', e => {
+      dragging = true; startY = e.clientY;
+      startValue = parseInt(document.getElementById(name + 'Val').textContent);
+      knob.setPointerCapture(e.pointerId);
+    });
+    knob.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      setKnob(name, startValue + (startY - e.clientY));
+    });
+    knob.addEventListener('pointerup', () => dragging = false);
+    knob.addEventListener('pointercancel', () => dragging = false);
+  });
+}
+
+function setupCustomKnobs() {
+  document.querySelectorAll('.custom-knob').forEach(knob => {
+    let dragging = false, startY = 0, startValue = 50;
+    knob.addEventListener('pointerdown', e => {
+      dragging = true; startY = e.clientY;
+      startValue = parseInt(knob.querySelector('.custom-knob-val').textContent);
+      knob.setPointerCapture(e.pointerId);
+    });
+    knob.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const value = Math.max(0, Math.min(100, startValue + startY - e.clientY));
+      knob.querySelector('.custom-knob-val').textContent = Math.round(value);
+    });
+    knob.addEventListener('pointerup', () => dragging = false);
+    knob.addEventListener('pointercancel', () => dragging = false);
+  });
+}
+
+function showToast(message, error=false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.toggle('error', error);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function setTheme(index) {
+  const t = themes[index];
+  const root = document.documentElement;
+  root.style.setProperty('--bg', t.bg);
+  root.style.setProperty('--surface', t.surface);
+  root.style.setProperty('--surface2', t.surface2);
+  root.style.setProperty('--accent', t.accent);
+  root.style.setProperty('--accent2', t.accent2);
+  root.style.setProperty('--text', t.text);
+  root.style.setProperty('--text2', t.text2);
+  root.style.setProperty('--pad', t.accent);
+  document.querySelectorAll('.theme-dot').forEach((dot, i) => dot.classList.toggle('active', i === index));
+}
+
+function renderThemes() {
+  const picker = document.getElementById('themePicker');
+  themes.forEach((theme, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'theme-dot' + (i === 0 ? ' active' : '');
+    dot.style.background = theme.accent;
+    dot.title = theme.name;
+    dot.addEventListener('click', () => setTheme(i));
+    picker.appendChild(dot);
+  });
+}
+
+function renderSongs() {
+  const list = document.getElementById('songsList');
+  list.innerHTML = '';
+  songs.forEach((song, i) => {
+    const item = document.createElement('div');
+    item.className = 'song-item';
+    const name = document.createElement('span');
+    name.className = 'song-item-name';
+    name.textContent = song.name;
+    const meta = document.createElement('span');
+    meta.className = 'song-item-meta';
+    meta.textContent = `${song.bpm} BPM · ${song.length} STEPS`;
+    const load = document.createElement('button');
+    load.className = 'btn-sm load';
+    load.textContent = 'LOAD';
+    load.addEventListener('click', () => loadSong(i));
+    const del = document.createElement('button');
+    del.className = 'btn-sm danger';
+    del.textContent = 'DELETE';
+    del.addEventListener('click', () => deleteSong(i));
+    item.append(name, meta, load, del);
+    list.appendChild(item);
+  });
+}
+
+function saveSong() {
+  const name = document.getElementById('songName').value.trim() || `SONG ${songs.length + 1}`;
+  songs.push({
+    name, bpm, length: patternLength,
+    patterns: JSON.parse(JSON.stringify(patterns)),
+    customSounds: JSON.parse(JSON.stringify(customSounds))
+  });
+  localStorage.setItem('synth_songs', JSON.stringify(songs));
+  renderSongs();
+  showToast('SONG SAVED');
+}
+
+function loadSong(index) {
+  const song = songs[index];
+  if (!song) return;
+  bpm = song.bpm;
+  patternLength = song.length;
+  patterns = JSON.parse(JSON.stringify(song.patterns));
+  customSounds = JSON.parse(JSON.stringify(song.customSounds || []));
+  document.getElementById('tempoSlider').value = bpm;
+  document.getElementById('stepsSelect').value = patternLength;
+  setTempo(bpm);
+  renderPads();
+  renderSteps();
+  showToast('SONG LOADED');
+}
+
+function deleteSong(index) {
+  songs.splice(index, 1);
+  localStorage.setItem('synth_songs', JSON.stringify(songs));
+  renderSongs();
+  showToast('SONG DELETED');
+}
+
+function exportSong() {
+  const data = {bpm, patternLength, patterns, customSounds};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'synthesizer-song.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importSong(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      bpm = data.bpm || 120;
+      patternLength = data.patternLength || 16;
+      patterns = data.patterns || {};
+      customSounds = data.customSounds || [];
+      document.getElementById('tempoSlider').value = bpm;
+      document.getElementById('stepsSelect').value = patternLength;
+      setTempo(bpm);
+      renderPads();
+      renderSteps();
+      showToast('SONG IMPORTED');
+    } catch {
+      showToast('INVALID FILE', true);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function addCustomSound() {
+  const name = document.getElementById('customName').value.trim();
+  const wave = document.getElementById('customWave').value;
+  const freq = Number(document.getElementById('customFreq').value);
+  const decay = Number(document.getElementById('customDecay').value);
+  if (!name || !freq || freq < 20 || freq > 2000) {
+    showToast('CHECK SOUND NAME / FREQUENCY', true);
+    return;
+  }
+  customSounds.push({name, note:'CUSTOM', type:'custom', freq, wave, decay});
+  patterns[name] = Array(32).fill(false);
+  renderPads();
+  renderSteps();
+  showToast('CUSTOM SOUND ADDED');
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('addSoundPanel').classList.toggle('hidden', tab !== 'custom');
+  renderPads();
+  renderSteps();
+}
+
+function setupEvents() {
+  document.getElementById('playBtn').addEventListener('click', play);
+  document.getElementById('stopBtn').addEventListener('click', stop);
+  document.getElementById('recBtn').addEventListener('click', () => {
+    isRecording = !isRecording;
+    document.getElementById('recBtn').classList.toggle('active', isRecording);
+    updateScreen();
+  });
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    Object.keys(patterns).forEach(k => patterns[k] = Array(32).fill(false));
+    recordedNotes = [];
+    renderSteps();
+    showToast('PATTERN CLEARED');
+  });
+  document.getElementById('tempoSlider').addEventListener('input', e => setTempo(e.target.value));
+  document.getElementById('stepsSelect').addEventListener('change', e => {
+    patternLength = Number(e.target.value);
+    currentStep = 0;
+    renderSteps();
+  });
+  document.getElementById('saveSongBtn').addEventListener('click', saveSong);
+  document.getElementById('exportSongBtn').addEventListener('click', exportSong);
+  document.getElementById('importSongBtn').addEventListener('click', () => document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change', e => {
+    if (e.target.files[0]) importSong(e.target.files[0]);
+  });
+  document.getElementById('addCustomBtn').addEventListener('click', addCustomSound);
+  document.getElementById('previewCustomBtn').addEventListener('click', () => {
+    const freq = Number(document.getElementById('customFreq').value) || 440;
+    const wave = document.getElementById('customWave').value;
+    const decay = Number(document.getElementById('customDecay').value) || 400;
+    playTone(freq, wave, decay / 1000, 0.4);
+  });
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+  document.querySelectorAll('.fx-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fx = btn.dataset.fx;
+      if (activeEffects.has(fx)) activeEffects.delete(fx);
+      else activeEffects.add(fx);
+      btn.classList.toggle('active', activeEffects.has(fx));
+    });
+  });
+}
+
+function init() {
+  initPatterns();
+  renderThemes();
+  renderPads();
+  renderSteps();
+  setupKnobs();
+  setupCustomKnobs();
+  setupEvents();
+  songs = JSON.parse(localStorage.getItem('synth_songs') || '[]');
+  renderSongs();
+  updateScreen();
+}
+
+init();
 </script>
 </body>
 </html>
